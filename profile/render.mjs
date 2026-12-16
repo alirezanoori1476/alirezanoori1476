@@ -46,8 +46,8 @@ const css=`
  @keyframes line {0%,97%,100%{transform:scaleY(0)}10%,92%{transform:scaleY(1)}}
 }`;
 const themes={
- dark:['#07162C','#213C60','#F2F7FF','#A7C2DF','#60C6FF',['#112945','#154579','#176BC8','#308FFF','#69D4FF'],'#0D223F'],
- light:['#F2F7FF','#C7DBF4','#081D3C','#425F83','#095AC4',['#DEEAFA','#AACFFF','#64AAFD','#1473E0','#0C419B'],'#FCFDFF']
+ dark:['#07162C','#283F5B','#F4F7FC','#ADC1D9','#8DBEEF',['#172C45','#28496D','#3F6FA5','#629AE0','#97C7ED'],'#11253F'],
+ light:['#F4F7FC','#CFDDEF','#081D3C','#475E7C','#3867A2',['#E3ECF7','#BDD4F0','#8AB1DD','#4E80BD','#30568A'],'#FCFDFF']
 };
 const narrow=(str,max)=>{
  const lines=[''];
@@ -99,8 +99,8 @@ ${body}
    cards[id]={alt,link};
  }
  // The silhouette follows the crop of the public GitHub avatar.
- const tones=dark?['#174379','#175CA8','#1178D4','#2F97EF','#5DB6FF','#9ADEFF','#DCF6FF']:
- ['#061A39','#103775','#1155A8','#126DDB','#418EEA','#78BBFC','#B6DFFF'];
+ const tones=dark?['#274870','#345F91','#467BB4','#6599CC','#88B4E5','#B6D7F4','#E1F0FF']:
+ ['#0A1D38','#203F6B','#305B8E','#4375AF','#6898CC','#94BCE6','#C4DDF6'];
  let header=seq(40,y=>seq(40,x=>{
     const v=pixel[y*40+x], ink=y>=3 && Math.abs(x+.5-19.6)<widthAt(y+.5) && (y>7 || v<87);
     const idx=y>=34 && (x<13 || x>26) ? 0 : [37,66,100,142,171,199].filter(t=>v>=t).length;
@@ -117,8 +117,8 @@ ${body}
       const sq=c=>box(left,top,side,side,c,3);
       base+=sq(((x*97+y*71+x*y*3)%23<4)?scale[1]:scale[0]);
       if(x%6<5 && (char[y] & (16>>(x%6)))){
-        on+=group(sq(dark?'#46B9FF':'#0A5ED0'),x*.027+y*.018);
-        shine+=sq('#E9FBFF');
+        on+=group(sq(dark?'#80B4EF':'#3A6DAF'),x*.027+y*.018);
+        shine+=sq('#EFF7FF');
       }
     }
     return base+on+group(shine,x*.027,'glow');
@@ -227,7 +227,7 @@ ${body}
      }
      const rank=best.indexOf(i);
      graph+=group(box(x,y,step-3,step-3,scale[level],3),index*.0026);
-     if(rank>=0)graph+=group(box(x,y,step-3,step-3,dark?'#6AF4DC':'#43DBCC',3,'stroke="'+accent+'" stroke-width="2"'),1.25+rank*Math.min(.09,3/best.length));
+     if(rank>=0)graph+=group(box(x,y,step-3,step-3,dark?'#90D7D2':'#6CC1BE',3,'stroke="'+accent+'" stroke-width="2"'),1.25+rank*Math.min(.09,3/best.length));
    });
    for(const [i,d] of [[1,'M'],[3,'W'],[5,'F']])graph+=text(39,142+step*i,d,18,muted);
    const info=[[total,'contributions','Past year'],[active.length,'current streak',span(active)],[best.length,'longest streak',span(best)]];
