@@ -11,6 +11,15 @@
 </p>
 
 <p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Commits 1, PRs 0, Issues 0, Stars 1, Repos 7 (first three in past year)"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="C# 57%, SCSS 35%, HTML 6%, PowerShell 2%, Other &lt;1%"></picture>
+</p>
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg"><img src="profile/cards/activity-light.svg" width="100%" alt="588 contributions over the past year. Current streak 9 days. Longest streak 47 days, Sep 22 - Nov 7."></picture>
+</p>
+
+<p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg"><img src="profile/cards/projects-light.svg" width="100%" alt="Selected projects"></picture>
 </p>
 
