@@ -14,30 +14,50 @@
     ["2021-22", "BRE", "Built a ticketing system for seven departments."]
   ],
   "stack": [
-    ["C#", "Csharp"],
-    [".NET", "Dotnet"],
-    ["ASP.NET Core", "Web"],
-    ["EF Core", "Tables"],
-    ["REST APIs", "Api"],
-    ["OAuth", "Key"],
-    ["Hangfire", "Clock"],
-    ["xUnit", "Check"],
-    ["Akka.NET", "Actors"],
-    ["Kafka", "Apachekafka"],
-    ["RabbitMQ", "Rabbitmq"],
-    ["SQL Server", "Database"],
-    ["MongoDB", "Mongodb"],
-    ["Elasticsearch", "Elasticsearch"],
-    ["Prometheus", "Prometheus"],
-    ["Grafana", "Grafana"],
-    ["Docker", "Docker"],
-    ["Kubernetes", "Kubernetes"],
-    ["AWS Lambda", "Awslambda"],
-    ["Amazon S3", "Amazons3"],
-    ["Azure DevOps", "Devops"],
-    ["CI/CD", "Pipeline"],
-    ["TDD", "Loop"],
-    ["Gherkin", "List"]
+    {
+      "label": ["Distributed", "backend"],
+      "skills": [
+        ["C#", "Csharp"],
+        [".NET", "Dotnet"],
+        ["ASP.NET Core", "Web"],
+        ["Akka.NET", "Actors"],
+        ["Kafka", "Apachekafka"],
+        ["RabbitMQ", "Rabbitmq"]
+      ]
+    },
+    {
+      "label": ["Data & APIs"],
+      "skills": [
+        ["SQL Server", "Database"],
+        ["MongoDB", "Mongodb"],
+        ["EF Core", "Tables"],
+        ["REST APIs", "Api"],
+        ["OAuth", "Key"],
+        ["Hangfire", "Clock"]
+      ]
+    },
+    {
+      "label": ["Cloud &", "delivery"],
+      "skills": [
+        ["Docker", "Docker"],
+        ["Kubernetes", "Kubernetes"],
+        ["Azure DevOps", "Devops"],
+        ["CI/CD", "Pipeline"],
+        ["AWS Lambda", "Awslambda"],
+        ["Amazon S3", "Amazons3"]
+      ]
+    },
+    {
+      "label": ["Monitoring", "& testing"],
+      "skills": [
+        ["Prometheus", "Prometheus"],
+        ["Grafana", "Grafana"],
+        ["Elasticsearch", "Elasticsearch"],
+        ["xUnit", "Check"],
+        ["TDD", "Loop"],
+        ["Gherkin", "List"]
+      ]
+    }
   ],
   "projects": [
     [

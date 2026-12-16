@@ -133,13 +133,23 @@ ${body}
     about+=group(box((i===1||i===2?81:48)-10,y-19,20,20,accent,4)+text(110,y,hash,21,accent)+text(223,y,company,24)+text(380,y,msg,23)+text(1236,y,date,23,muted,'end'),i*.22,'drop');
  });
  await card('about',1280,312,cfg.about.map(a=>a.join(' ')).join(' / '),about);
- let stack=label('Tech stack')+text(1236,57,'distributed systems / event-driven architecture',23,muted,'end');
- cfg.stack.forEach(([title,name],i)=>{
-   const x=36+153*(i%8),y=85+151*Math.floor(i/8);
-   stack+=group(box(x,y,137,137,panel,16,'stroke="'+border+'" stroke-width="2"')+
-     icon(name,x+41,y+21,55,i%3===0?accent:fg)+text(x+68.5,y+113,title,Math.min(22,Math.floor(206/title.length)),fg,'middle'),i*.045,'flip');
+ let stack=label('Tech stack')+text(1236,57,'C# / .NET / event-driven systems',23,muted,'end');
+ const stackAlt=[];
+ cfg.stack.forEach(({label:lines,skills},row)=>{
+   const y=86+139*row;
+   stackAlt.push(lines.join(' ')+': '+skills.map(([name])=>name).join(', '));
+   stack+=box(38,y+24,6,74,row===0?accent:scale[2],3);
+   lines.forEach((s,j)=>{stack+=text(61,y+69+(j-(lines.length-1)/2)*31,s,23,row===0?accent:fg)});
+   const step=1008/skills.length;
+   skills.forEach(([title,name],column)=>{
+     const x=246+column*step,w=step-12,mid=x+w/2;
+     const tile=box(x,y,w,124,row===0?scale[0]:panel,15,'stroke="'+(row===0?scale[2]:border)+'" stroke-width="2"')+
+       icon(name,mid-25,y+17,50,row===0?accent:fg)+
+       text(mid,y+102,title,Math.min(23,Math.floor((w-10)/(title.length*.61))),fg,'middle');
+     stack+=group(tile,row*.23+column*.04,'flip');
+   });
  });
- await card('stack',1280,107+151*Math.ceil(cfg.stack.length/8),cfg.stack.map(a=>a[0]).join(', '),stack);
+ await card('stack',1280,108+139*cfg.stack.length,stackAlt.join('. '),stack);
  if(data){
    const {stats,days,lang,total}=data;
    const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -160,22 +170,44 @@ ${body}
    const summary=activeDays+' active days / '+stats[4]+' public repos / '+stats[3]+(stats[3]===1?' star':' stars');
    bars+=text(315,393,summary,20,muted,'middle');
    await card('stats',630,424,'Contributions by weekday: '+names.map((k,i)=>k+' '+counts[i]).join(', ')+'. '+summary,bars);
-   const sorted=Object.entries(lang).sort((a,b)=>b[1]-a[1]);
-   const sum=sorted.reduce((s,p)=>s+p[1],0);
-   const parts=sorted.length>5?[...sorted.slice(0,4),['Other',sorted.slice(4).reduce((s,p)=>s+p[1],0)]]:sorted;
-   const exact=parts.map(p=>p[1]*100/sum),pct=exact.map(Math.floor);
-   const order=exact.map((v,i)=>[i,v-pct[i]]).sort((a,b)=>b[1]-a[1]);
-   while(pct.reduce((s,v)=>s+v,0)<100 && order.length)pct[order.shift()[0]]++;
-   const colors=dark?['#3593FF','#77D7FF','#998DFF','#41DAC8','#D0E2FF']:['#1456BA','#48ADFA','#6554CB','#087D84','#455C82'];
-   const fill=pct.flatMap((p,i)=>Array(p).fill(colors[i]));
-   let languages=label('Languages')+text(592,56,'by bytes',20,muted,'end');
-   languages+=seq(100,i=>group(box(38+(i%10)*25,99+Math.floor(i/10)*25,21,21,fill[i]||scale[0],4),i*.011));
-   parts.forEach(([name],i)=>{
-     const y=131+i*50;
-     languages+=box(321,y-18,18,18,colors[i],4)+text(355,y,name,22)+text(592,y,(pct[i]||'<1')+'%',23,fg,'end');
-   });
-   languages+=text(315,393,'Public code / excludes forks and profile',19,muted,'middle');
-   await card('languages',630,424,parts.map(([k],i)=>k+' '+(pct[i]||'<1')+'%').join(', '),languages);
+   const {projects,primary,usage}=lang;
+   const [lead,leadCount]=primary[0] || ['',0];
+   const rows=usage.slice(0,6);
+   let languages=label('Languages')+text(592,56,projects+' public code '+(projects===1?'repo':'repos'),22,muted,'end');
+   if (projects) {
+     const letterMap={...glyphs,'#':[10,10,31,10,31,10,10],'+':[0,4,4,31,4,4,0]};
+     const chars=Array.from(lead.toUpperCase());
+     if(chars.length && chars.length<=3 && chars.every(c=>letterMap[c])){
+       const columns=chars.length*6-1, pitch=Math.min(19,211/columns);
+       const left=148-columns*pitch/2, top=176-7*pitch/2;
+       languages+=seq(columns,x=>seq(7,y=>{
+         const lit=x%6<5 && (letterMap[chars[Math.floor(x/6)]][y] & (16>>(x%6)));
+         const cell=box(left+x*pitch,top+y*pitch,pitch-2.8,pitch-2.8,lit?(y<4?accent:scale[3]):scale[0],3);
+         return lit?group(cell,x*.062+y*.03):cell;
+       }));
+     } else {
+       languages+=text(148,198,lead,Math.min(46,345/Math.max(1,lead.length)),accent,'middle');
+     }
+     if (lead) languages+=text(148,287,'Primary in',22,muted,'middle')+
+       text(148,326,leadCount+' of '+projects+' '+(projects===1?'repo':'repos'),25,fg,'middle');
+     languages+=box(276,92,2,255,border,1);
+     rows.forEach(([name,count],i)=>{
+       const y=119+i*44, color=name===lead?accent:scale[3];
+       languages+=text(300,y,name,Math.min(23,Math.floor(238/name.length)),name===lead?accent:fg);
+       const units=Math.min(6,projects), step=100/units;
+       const filled=Math.max(1,Math.round(units*count/projects));
+       languages+=seq(units,j=>{
+         const size=Math.min(17,step-3);
+         const cell=box(455+j*step+(step-size)/2,y-16,size,17,j<filled?color:scale[0],3);
+         return j<filled?group(cell,.24+i*.1+j*.08):cell;
+       });
+       languages+=text(596,y,count,22,fg,'end');
+     });
+   } else languages+=text(315,225,'No public code yet',26,muted,'middle');
+   languages+=text(315,393,usage.length>6?'Top 6 languages by repository count':'Repositories using each language',20,muted,'middle');
+   const alt=(lead?lead+' is primary in '+leadCount+' of '+projects+' public code repositories. ':'')+
+     'Repositories per language: '+rows.map(([name,count])=>name+' '+count).join(', ')+'. Forks and profile excluded.';
+   await card('languages',630,424,alt,languages);
    const date=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
    let best=[],active=[];
    days.forEach(([iso,value],i)=>{

@@ -14,8 +14,8 @@ const query = `query($login:String!, $cursor:String) {
     }
     repositories(first:50, after:$cursor, ownerAffiliations:[OWNER], privacy:PUBLIC) {
       totalCount pageInfo {hasNextPage endCursor}
-      nodes {name isFork stargazerCount languages(first:40,orderBy:{field:SIZE,direction:DESC}){
-        edges{size node{name}}
+      nodes {name isFork stargazerCount primaryLanguage{name} languages(first:100,orderBy:{field:SIZE,direction:DESC}){
+        nodes{name}
       }}
     }
   }
@@ -34,11 +34,23 @@ do {
   repos.push(...user.repositories.nodes);
   cursor = user.repositories.pageInfo.hasNextPage ? user.repositories.pageInfo.endCursor : null;
 } while (cursor);
-const lang = {};
-for (const repo of repos) {
-  if (repo.isFork || repo.name.toLowerCase()===username.toLowerCase()) continue;
-  for (const {size,node} of repo.languages.edges) lang[node.name]=(lang[node.name]||0)+size;
+// Each project contributes at most one observation per language, regardless of file size.
+const projects = repos.filter(r => !r.isFork && r.name.toLowerCase() !== username.toLowerCase()
+  && r.languages.nodes.length);
+const usage = new Map(), primary = new Map();
+for (const repo of projects) {
+  const main = repo.primaryLanguage?.name;
+  if (main) primary.set(main,(primary.get(main) || 0) + 1);
+  for (const name of new Set(repo.languages.nodes.map(n => n.name))) {
+    usage.set(name,(usage.get(name) || 0) + 1);
+  }
 }
+const rank = (a,b) => b[1] - a[1] || a[0].localeCompare(b[0],'en');
+const lang = {
+  projects: projects.length,
+  primary: [...primary].sort(rank),
+  usage: [...usage].sort(rank)
+};
 const c = user.contributionsCollection, calendar=c.contributionCalendar;
 const levels=['NONE','FIRST_QUARTILE','SECOND_QUARTILE','THIRD_QUARTILE','FOURTH_QUARTILE'];
 const days=calendar.weeks.flatMap(w=>w.contributionDays.map(d=>[d.date,d.contributionCount,levels.indexOf(d.contributionLevel)]));
