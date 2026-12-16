@@ -12,6 +12,6 @@
  @keyframes glow {0%,11%,19%,100%{opacity:0}15%{opacity:.64}}
  @keyframes line {0%,97%,100%{transform:scaleY(0)}10%,92%{transform:scaleY(1)}}
 }</style>
-<rect x="1.5" y="1.5" width="1277" height="91" rx="24" fill="#140A0B" stroke="#382023" stroke-width="3"/>
-<rect x="38" y="36" width="20" height="20" rx="4" fill="#FF6065" /><text x="74" y="56" font-size="26" fill="#FBF3EC" text-anchor="start">Selected projects</text><text x="1234" y="56" font-size="23" fill="#C0A2A0" text-anchor="end">C# / .NET</text>
+<rect x="1.5" y="1.5" width="1277" height="91" rx="24" fill="#07162C" stroke="#213C60" stroke-width="3"/>
+<rect x="38" y="36" width="20" height="20" rx="4" fill="#60C6FF" /><text x="74" y="56" font-size="26" fill="#F2F7FF" text-anchor="start">Selected projects</text><text x="1234" y="56" font-size="23" fill="#A7C2DF" text-anchor="end">C# / .NET</text>
 </svg>
