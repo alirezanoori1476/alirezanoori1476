@@ -1,4 +1,4 @@
-import {readFileSync as read, writeFileSync as save, mkdirSync, existsSync} from 'node:fs';
+import {readFileSync as read, writeFileSync as save, mkdirSync, existsSync, renameSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import sharp from 'sharp';
@@ -60,6 +60,13 @@ const narrow=(str,max)=>{
  return lines;
 };
 const cards={};
+// GitHub drops query strings on raw redirects. Version the path of each card instead.
+const prior=new Map();
+if(existsSync('README.md')){
+  for (const [,stem,hash] of read('README.md','utf8').matchAll(/"profile\/cards\/([a-z0-9-]+-(?:dark|light))\.([a-f0-9]{12})\.svg"/g)) {
+    prior.set(stem,dest+'/'+stem+'.'+hash+'.svg');
+  }
+}
 const fontCache=new Map();
 for(const [theme,[bg,border,fg,muted,accent,scale,panel]] of Object.entries(themes)){
  const dark=theme==='dark';
@@ -107,8 +114,14 @@ for(const [theme,[bg,border,fg,muted,accent,scale,panel]] of Object.entries(them
 ${box(1.5,1.5,w-3,h-3,bg,24,'stroke="'+border+'" stroke-width="3"')}
 ${body}
 </svg>\n`;
-   save(`${dest}/${id}-${theme}.svg`,xml);
-   cards[id]={alt,link};
+   const stem=id+'-'+theme;
+   const hash=createHash('sha256').update(xml).digest('hex').slice(0,12);
+   const file=dest+'/'+stem+'.'+hash+'.svg';
+   const old=prior.get(stem);
+   if (old && old!==file && existsSync(old) && !existsSync(file)) renameSync(old,file);
+   save(file,xml);
+   cards[id] ??= {alt,link};
+   cards[id][theme]=file;
  }
  // The silhouette follows the crop of the public GitHub avatar.
  const tones=dark?['#274870','#345F91','#467BB4','#6599CC','#88B4E5','#B6D7F4','#E1F0FF']:
@@ -276,13 +289,8 @@ ${body}
  await card('footer',1280,94,'git push origin '+cfg.branch+' - Everything up-to-date',footer);
 }
 const embed=(id,w=100)=>{
- const {alt,link}=cards[id],prefix=dest+'/'+id;
- // Change the URL only when this specific image changes.
- const asset=theme=>{
-   const file=prefix+'-'+theme+'.svg';
-   return file+'?v='+createHash('sha256').update(read(file)).digest('hex').slice(0,12);
- };
- const pic=`<picture><source media="(prefers-color-scheme: dark)" srcset="${asset('dark')}"><img src="${asset('light')}" width="${w}%" alt="${escape(alt)}"></picture>`;
+ const {alt,link,dark,light}=cards[id];
+ const pic=`<picture><source media="(prefers-color-scheme: dark)" srcset="${dark}"><img src="${light}" width="${w}%" alt="${escape(alt)}"></picture>`;
  return link?`<a href="${escape(link)}">${pic}</a>`:pic;
 };
 const lines=[['header'],['about'],['stack'],...(data?[['stats','languages'],['activity']]:[]),['projects'],['project-0','project-1'],['project-2','project-3'],['link-0','link-1','link-2','link-3'],['footer']];
