@@ -91,8 +91,8 @@ ${body}
  const tones=dark?['#681921','#86202A','#AD2631','#DA3F46','#FA716D','#FFB4A5','#FFE4CE']:
  ['#2C0C10','#5A0D12','#97131A','#C4222D','#E75555','#FA9586','#FFC5AF'];
  let header=seq(40,y=>seq(40,x=>{
-    const v=pixel[y*40+x], ink=Math.abs(x+.5-19.6)<widthAt(y+.5);
-    const idx=[37,66,100,142,171,199].filter(t=>v>=t).length;
+    const v=pixel[y*40+x], ink=y>=3 && Math.abs(x+.5-19.6)<widthAt(y+.5) && (y>7 || v<87);
+    const idx=y>=34 && (x<13 || x>26) ? 0 : [37,66,100,142,171,199].filter(t=>v>=t).length;
     const square=box(41+x*8.6,39+y*8.6,7.3,7.3,ink?tones[idx]:scale[0],1.7);
     return ink?group(square,(x+y)*.012):square;
  }));
@@ -131,20 +131,24 @@ ${body}
  await card('stack',1280,409,cfg.stack.map(a=>a[0]).join(', '),stack);
  if(data){
    const {stats,days,lang,total}=data;
-   const names=['Commits','PRs','Issues','Stars','Repos'];
-   let bars=label('GitHub stats')+text(591,55,'public repos',20,muted,'end');
-   const max=Math.log1p(Math.max(1,...stats));
-   stats.forEach((value,i)=>{
-     const x=75+i*120,count=value?Math.max(1,Math.round(9*Math.log1p(value)/max)):0;
-     for(let j=0;j<9;j++){
-       const row=seq(4,k=>box(x-37+k*19,290-j*19,16,16,j<count?scale[4-Math.floor(j/3)]:scale[0],3));
+   const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+   const counts=names.map(()=>0);
+   for(const [iso,value] of days) counts[(new Date(iso).getUTCDay()+6)%7]+=value;
+   const activeDays=days.filter(([,value])=>value>0).length;
+   let bars=label('Contributions by day')+text(591,55,'past year',20,muted,'end');
+   const max=Math.max(1,...counts);
+   counts.forEach((value,i)=>{
+     const x=66+i*83,count=value?Math.max(1,Math.round(10*value/max)):0;
+     for(let j=0;j<10;j++){
+       const row=seq(3,k=>box(x-26+k*18,290-j*18,15,15,j<count?scale[value===max?4:3]:scale[0],3));
        bars+=j<count?group(row,i*.1+j*.085,'drop'):row;
      }
-     bars+=group(box(x-47,266-count*19,94,38,bg,6)+text(x,296-count*19,value,30,fg,'middle'),.12+i*.1+count*.085,'drop')+
-       text(x,347,names[i],22,fg,'middle');
+     bars+=group(box(x-35,265-count*18,70,38,bg,6)+text(x,294-count*18,value,26,value===max?red:fg,'middle'),.12+i*.1+count*.085,'drop')+
+       text(x,344,names[i],22,fg,'middle');
    });
-   bars+=text(315,393,'Past year  /  Stars + repos: all time',19,muted,'middle');
-   await card('stats',630,424,names.map((k,i)=>k+' '+stats[i]).join(', ')+' (first three in past year)',bars);
+   const summary=activeDays+' active days / '+stats[4]+' public repos / '+stats[3]+(stats[3]===1?' star':' stars');
+   bars+=text(315,393,summary,20,muted,'middle');
+   await card('stats',630,424,'Contributions by weekday: '+names.map((k,i)=>k+' '+counts[i]).join(', ')+'. '+summary,bars);
    const sorted=Object.entries(lang).sort((a,b)=>b[1]-a[1]);
    const sum=sorted.reduce((s,p)=>s+p[1],0);
    const parts=sorted.length>5?[...sorted.slice(0,4),['Other',sorted.slice(4).reduce((s,p)=>s+p[1],0)]]:sorted;
