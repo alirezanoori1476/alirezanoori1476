@@ -1,0 +1,34 @@
+{
+  "username": "alirezanoori1476",
+  "name": "Alireza Noori",
+  "display": "ALIREZA",
+  "branch": "Develop",
+  "role": "Full-stack developer",
+  "headline": ".NET + Next.js",
+  "location": "Alborz, Iran",
+  "tagline": "Think twice, code once.",
+  "about": [
+    ["HEAD", "I build .NET services and Next.js interfaces."],
+    ["2023", "Streamed market data with Akka.NET at Asa."],
+    ["2022", "Built hiring tools for recruiters at Jobvision."],
+    ["2020", "Worked on a cargo CRM with ASP.NET Core and Angular."]
+  ],
+  "stack": [
+    ["C#", "Csharp"], [".NET", "Dotnet"], ["SQL Server", "Database"], ["Redis", "Redis"],
+    ["MongoDB", "Mongodb"], ["Elastic", "Elasticsearch"], ["OpenID", "Openid"], ["Git", "Git"],
+    ["Next.js", "Nextdotjs"], ["TypeScript", "Typescript"], ["Angular", "Angular"], ["JavaScript", "Javascript"],
+    ["HTML", "Html5"], ["CSS", "Css3"], ["Sass", "Sass"], ["Bootstrap", "Bootstrap"]
+  ],
+  "projects": [
+    ["EventAggregator-Pattern-Sample", "Event Aggregator", "Publish events to subscribers without coupling the sender to a handler.", "C#", ["Events", "Design patterns"]],
+    ["VisitorSample", "File System Visitor", "Find the largest file in a directory tree with the Visitor pattern.", "C#", ["Visitor", "Composite"]],
+    ["OAuth-OpenIDConnectSample", "OAuth + OpenID Connect", "Follow a sign-in flow from a client app to an identity provider.", "C#", ["OAuth 2.0", "OIDC"]],
+    ["LeetCodeSolutions", "LeetCode Solutions", "Browse my C# solutions to algorithm problems in a .NET console app.", "C#", ["Algorithms", ".NET"]]
+  ],
+  "links": [
+    ["LinkedIn", "Linkedin", "https://www.linkedin.com/in/alireza-noori-66284620a/"],
+    ["GitHub", "Github", "https://github.com/alirezanoori1476"],
+    ["Telegram", "Telegram", "https://telegram.me/avid_devs"],
+    ["Bio", "Book", "https://github.com/alirezanoori1476/Alireza-Noori"]
+  ]
+}

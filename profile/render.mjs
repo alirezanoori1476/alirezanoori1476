@@ -1,0 +1,224 @@
+import {readFileSync as read, writeFileSync as save, mkdirSync, existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import sharp from 'sharp';
+import subset from 'subset-font';
+import * as icons from 'simple-icons';
+const require=createRequire(import.meta.url);
+const font=read(require.resolve('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2'));
+const cfg=JSON.parse(read('profile/config.json'));
+const dataFile='profile/data/github.json';
+const data=existsSync(dataFile)?JSON.parse(read(dataFile)):null;
+const dest='profile/cards';
+mkdirSync(dest,{recursive:true});
+const pixel=await sharp('profile/avatar.jpg').extract({left:104,top:11,width:240,height:240})
+  .greyscale().resize(40,40).sharpen({sigma:0.65}).raw().toBuffer();
+const mask=[[0,0],[2,0],[3,1],[4,5],[6,8],[9,10],[13,11],[18,10],[19,11],[23,10],[26,9],[30,7],[33,6],[34,8],[36,14],[39,20],[40,20]];
+function widthAt(y){
+  const k=mask.findIndex(([row])=>row>y),[a,b]=mask[k-1],[c,d]=mask[k];
+  return b+(d-b)*(y-a)/(c-a);
+}
+const glyphs={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],
+D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],
+G:[15,16,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[31,4,4,4,4,4,31],
+J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],
+M:[17,27,21,21,17,17,17],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],
+P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],
+S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],
+V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],
+Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31]};
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const n=v=>+v.toFixed(2);
+const seq=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('');
+const group=(body,delay=0,mode='pop')=>`<g class="${mode}" style="animation-delay:${n(delay)}s">${body}</g>`;
+const box=(x,y,w,h,fill,r=4,extra='')=>`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${r}" fill="${fill}" ${extra}/>`;
+const easing='cubic-bezier(.22,.72,.26,1)';
+const css=`
+.glow{opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+ .pop,.flip,.drop,.glow,.line {transform-box:fill-box;transform-origin:center;animation:pop 12s ${easing} infinite backwards}
+ .flip {animation-name:flip} .drop{animation-name:drop} .glow{animation-name:glow}
+ .line{animation-name:line;transform-origin:top}
+ @keyframes pop {0%,97%,100%{opacity:0;transform:scale(.3)}4%,92%{opacity:1;transform:scale(1)}}
+ @keyframes flip {0%,97%,100%{opacity:0;transform:scaleX(.04)}5%,92%{opacity:1;transform:scaleX(1)}}
+ @keyframes drop {0%,97%,100%{opacity:0;transform:translateY(-13px)}4%,92%{opacity:1;transform:translateY(0)}}
+ @keyframes glow {0%,11%,19%,100%{opacity:0}15%{opacity:.64}}
+ @keyframes line {0%,97%,100%{transform:scaleY(0)}10%,92%{transform:scaleY(1)}}
+}`;
+const themes={
+ dark:['#140A0B','#382023','#FBF3EC','#C0A2A0','#FF6065',['#291416','#64151B','#AE2027','#E6343C','#FF676C'],'#201012'],
+ light:['#FBF3EC','#EAD3CC','#1E0B0C','#795753','#B9111A',['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10'],'#FFF9F4']
+};
+const narrow=(str,max)=>{
+ const lines=[''];
+ for (const word of str.split(' ')) {
+   if ((lines.at(-1)+' '+word).trim().length>max) lines.push(word);
+   else lines[lines.length-1]=(lines.at(-1)+' '+word).trim();
+ }
+ return lines;
+};
+const cards={};
+const fontCache=new Map();
+for(const [theme,[bg,border,fg,muted,red,scale,panel]] of Object.entries(themes)){
+ const dark=theme==='dark';
+ const text=(x,y,str,size=24,color=fg,anchor='start')=>`<text x="${n(x)}" y="${n(y)}" font-size="${size}" fill="${color}" text-anchor="${anchor}">${escape(str)}</text>`;
+ const label=(title,x=38,y=56)=>box(x,y-20,20,20,red,4)+text(x+36,y,title,26);
+ const path=(d,c=red,w=3)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+ const arrow=(x,y)=>path(`M${x} ${y}l21 -21m-19 0h19v19`);
+ const icon=(name,x,y,size,c=fg)=>{
+   const shape=icons['si'+name];
+   const custom={
+     Csharp:path('M11 3L2 8v9l9 5 5-3 M12 8a5 5 0 1 0 0 8 M17 8l-1 8m5-8-1 8m-6-5h9m-9 3h9',c,1.7),
+     Database:path('M3 6a9 4 0 1 0 18 0a9 4 0 1 0-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',c,1.8),
+     Book:path('M5 19V5Q5 3 8 3H20V17H8a2 2 0 0 0 0 4H20M10 8h6m-6 4h4',c,1.8)
+   };
+   if(!shape&&!custom[name]) throw Error(name+' icon missing');
+   return `<g transform="translate(${x} ${y}) scale(${size/24})">${shape?`<path fill="${c}" d="${shape.path}"/>`:custom[name]}</g>`;
+ };
+ async function card(id,w,h,alt,body,link){
+   const letters=[...new Set(body.replace(/<[^>]*>/g,'').replaceAll('&amp;','&').replaceAll('&gt;','>').replaceAll('&lt;','<')+' ')].sort().join('');
+   if(!fontCache.has(letters)) fontCache.set(letters,(await subset(font,letters,{targetFormat:'woff2'})).toString('base64'));
+   const xml=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${escape(alt)}">
+<title>${escape(alt)}</title>
+<style>@font-face{font-family:JB;src:url(data:font/woff2;base64,${fontCache.get(letters)}) format("woff2")}text{font-family:JB,monospace}${css}</style>
+${box(1.5,1.5,w-3,h-3,bg,24,'stroke="'+border+'" stroke-width="3"')}
+${body}
+</svg>\n`;
+   save(`${dest}/${id}-${theme}.svg`,xml);
+   cards[id]={alt,link};
+ }
+ // The silhouette follows the crop of the public GitHub avatar.
+ const tones=dark?['#681921','#86202A','#AD2631','#DA3F46','#FA716D','#FFB4A5','#FFE4CE']:
+ ['#2C0C10','#5A0D12','#97131A','#C4222D','#E75555','#FA9586','#FFC5AF'];
+ let header=seq(40,y=>seq(40,x=>{
+    const v=pixel[y*40+x], ink=Math.abs(x+.5-19.6)<widthAt(y+.5);
+    const idx=[37,66,100,142,171,199].filter(t=>v>=t).length;
+    const square=box(41+x*8.6,39+y*8.6,7.3,7.3,ink?tones[idx]:scale[0],1.7);
+    return ink?group(square,(x+y)*.012):square;
+ }));
+ const pitch=Math.min(18,746/(cfg.display.length*6-1));
+ header+=text(442,75,cfg.name,32)+text(1234,74,'@'+cfg.username,23,muted,'end');
+ header+=seq(cfg.display.length*6-1,x=>{
+    let on='',base='',shine='';
+    const char=glyphs[cfg.display[Math.floor(x/6)]];
+    for(let y=0;y<7;y++){
+      const left=442+x*pitch,top=111+y*pitch,side=pitch-2.6;
+      const sq=c=>box(left,top,side,side,c,3);
+      base+=sq(((x*97+y*71+x*y*3)%23<4)?scale[1]:scale[0]);
+      if(x%6<5 && (char[y] & (16>>(x%6)))){
+        on+=group(sq(dark?'#FF525A':'#D71520'),x*.027+y*.018);
+        shine+=sq('#FFF4DF');
+      }
+    }
+    return base+on+group(shine,x*.027,'glow');
+ });
+ header+=text(442,303,cfg.role,33)+text(1234,303,cfg.headline,29,red,'end')
+     +text(442,365,cfg.location,25,muted)+text(1234,365,cfg.tagline,25,muted,'end');
+ await card('header',1280,420,cfg.name+' | '+cfg.role+' | '+cfg.headline+' | '+cfg.location,header);
+ let about=label('git log --graph')+text(1236,57,'HEAD -> '+cfg.branch,23,red,'end')
+   +group(path('M48 108V267',scale[2],5)+path('M48 108C48 135 81 130 81 161V214Q81 238 48 267',scale[3],4),0,'line');
+ cfg.about.forEach(([date,msg],i)=>{
+    const y=115+53*i,hash=createHash('sha1').update(msg).digest('hex').slice(0,7);
+    about+=group(box((i===1||i===2?81:48)-10,y-19,20,20,red,4)+text(117,y,hash,23,red)+text(248,y,msg,26)+text(1236,y,date,23,muted,'end'),i*.22,'drop');
+ });
+ await card('about',1280,312,cfg.about.map(a=>a.join(' ')).join(' / '),about);
+ let stack=label('Tech stack')+text(1236,57,'backend / frontend',23,muted,'end');
+ cfg.stack.forEach(([title,name],i)=>{
+   const x=36+153*(i%8),y=85+151*Math.floor(i/8);
+   stack+=group(box(x,y,137,137,panel,16,'stroke="'+border+'" stroke-width="2"')+
+     icon(name,x+41,y+21,55,i%3===0?red:fg)+text(x+68.5,y+113,title,title.length>8?19:22,fg,'middle'),i*.067,'flip');
+ });
+ await card('stack',1280,409,cfg.stack.map(a=>a[0]).join(', '),stack);
+ if(data){
+   const {stats,days,lang,total}=data;
+   const names=['Commits','PRs','Issues','Stars','Repos'];
+   let bars=label('GitHub stats')+text(591,55,'public repos',20,muted,'end');
+   const max=Math.log1p(Math.max(1,...stats));
+   stats.forEach((value,i)=>{
+     const x=75+i*120,count=value?Math.max(1,Math.round(9*Math.log1p(value)/max)):0;
+     for(let j=0;j<9;j++){
+       const row=seq(4,k=>box(x-37+k*19,290-j*19,16,16,j<count?scale[4-Math.floor(j/3)]:scale[0],3));
+       bars+=j<count?group(row,i*.1+j*.085,'drop'):row;
+     }
+     bars+=group(box(x-47,266-count*19,94,38,bg,6)+text(x,296-count*19,value,30,fg,'middle'),.12+i*.1+count*.085,'drop')+
+       text(x,347,names[i],22,fg,'middle');
+   });
+   bars+=text(315,393,'Past year  /  Stars + repos: all time',19,muted,'middle');
+   await card('stats',630,424,names.map((k,i)=>k+' '+stats[i]).join(', ')+' (first three in past year)',bars);
+   const sorted=Object.entries(lang).sort((a,b)=>b[1]-a[1]);
+   const sum=sorted.reduce((s,p)=>s+p[1],0);
+   const parts=sorted.length>5?[...sorted.slice(0,4),['Other',sorted.slice(4).reduce((s,p)=>s+p[1],0)]]:sorted;
+   const exact=parts.map(p=>p[1]*100/sum),pct=exact.map(Math.floor);
+   const order=exact.map((v,i)=>[i,v-pct[i]]).sort((a,b)=>b[1]-a[1]);
+   while(pct.reduce((s,v)=>s+v,0)<100 && order.length)pct[order.shift()[0]]++;
+   const colors=dark?['#FC4B55','#FFAF98','#B58BFF','#67DCCA','#FFC446']:['#CB1522','#FA8479','#8356BA','#18837A','#BA7300'];
+   const fill=pct.flatMap((p,i)=>Array(p).fill(colors[i]));
+   let languages=label('Languages')+text(592,56,'by bytes',20,muted,'end');
+   languages+=seq(100,i=>group(box(38+(i%10)*25,99+Math.floor(i/10)*25,21,21,fill[i]||scale[0],4),i*.011));
+   parts.forEach(([name],i)=>{
+     const y=131+i*50;
+     languages+=box(321,y-18,18,18,colors[i],4)+text(355,y,name,22)+text(592,y,(pct[i]||'<1')+'%',23,fg,'end');
+   });
+   languages+=text(315,393,'Public code / excludes forks and profile',19,muted,'middle');
+   await card('languages',630,424,parts.map(([k],i)=>k+' '+(pct[i]||'<1')+'%').join(', '),languages);
+   const date=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+   let best=[],active=[];
+   days.forEach(([iso,value],i)=>{
+     if(value)active.push(i);
+     else if(i!==days.length-1) active=[];
+     if(active.length>=best.length)best=[...active];
+   });
+   const span=a=>a.length?date(days[a[0]][0])+(a.length>1?' - '+date(days[a.at(-1)][0]):''):'No streak';
+   const offset=new Date(days[0][0]).getUTCDay();
+   const step=1165/Math.ceil((days.length+offset)/7);
+   let graph=label('Contribution graph')+text(1236,56,days[0][0]+' / '+days.at(-1)[0],22,muted,'end');
+   let lastMonth=-1;
+   days.forEach(([iso,value,level],i)=>{
+     const index=i+offset,x=76+Math.floor(index/7)*step,y=126+index%7*step;
+     if(iso.endsWith('-01')&&x<1185&&x-lastMonth>62){
+       graph+=text(x,105,date(iso).split(' ')[0],20,muted);lastMonth=x;
+     }
+     const rank=best.indexOf(i);
+     graph+=group(box(x,y,step-3,step-3,scale[level],3),index*.0026);
+     if(rank>=0)graph+=group(box(x,y,step-3,step-3,dark?'#FFCE92':'#FFBD65',3,'stroke="'+red+'" stroke-width="2"'),1.25+rank*Math.min(.09,3/best.length));
+   });
+   for(const [i,d] of [[1,'M'],[3,'W'],[5,'F']])graph+=text(39,142+step*i,d,18,muted);
+   const info=[[total,'contributions','Past year'],[active.length,'current streak',span(active)],[best.length,'longest streak',span(best)]];
+   info.forEach(([num,title,range],i)=>{
+     const x=42+i*412;
+     graph+=text(x,346,num,41,red)+text(x+String(num).length*25+17,343,title,24)+text(x,387,range,22,muted);
+   });
+   await card('activity',1280,425,total+' contributions over the past year. Current streak '+active.length+' days. Longest streak '+best.length+' days, '+span(best)+'.',graph);
+ }
+ await card('projects',1280,94,'Selected projects',label('Selected projects')+text(1234,56,'C# / .NET',23,muted,'end'));
+ for(const [i,[slug,title,desc,language,tags]] of cfg.projects.entries()){
+    const lines=narrow(desc,38);
+    if(lines.length>3)throw Error('Shorten '+title);
+    let tile=group(text(33,58,title,31)+arrow(571,56),i*.14,'drop');
+    tile+=lines.map((l,j)=>text(34,112+34*j,l,24,muted)).join('');
+    tile+=box(35,222,18,18,'#359348',9)+text(66,240,language,23);
+    let left=125;
+    for(const tag of tags){
+       const w=tag.length*12.6+29;
+       tile+=group(box(left,210,w,40,scale[0],10)+text(left+w/2,237,tag,20,red,'middle'),left/450);
+       left+=w+12;
+    }
+    await card('project-'+i,630,278,slug+' - '+desc,tile,'https://github.com/'+cfg.username+'/'+slug);
+ }
+ for(const [i,[title,name,url]] of cfg.links.entries()){
+    const x=(300-title.length*16.2-52)/2;
+    await card('link-'+i,300,94,title,group(icon(name,x,29,36,red)+text(x+52,57,title,27),i*.13,'flip'),url);
+ }
+ let footer=text(39,62,'$ git push origin '+cfg.branch,24)+seq(21,i=>group(box(474+i*20,42,16,19,scale[i%3===0?3:4],3),.05*i))+
+   group(text(1236,62,'Everything up-to-date',24,muted,'end'),1.16,'drop');
+ await card('footer',1280,105,'git push origin '+cfg.branch+' - Everything up-to-date',footer);
+}
+const embed=(id,w=100)=>{
+ const {alt,link}=cards[id],prefix=dest+'/'+id;
+ const pic=`<picture><source media="(prefers-color-scheme: dark)" srcset="${prefix}-dark.svg"><img src="${prefix}-light.svg" width="${w}%" alt="${escape(alt)}"></picture>`;
+ return link?`<a href="${escape(link)}">${pic}</a>`:pic;
+};
+const lines=[['header'],['about'],['stack'],...(data?[['stats','languages'],['activity']]:[]),['projects'],['project-0','project-1'],['project-2','project-3'],['link-0','link-1','link-2','link-3'],['footer']];
+const md=lines.map(row=>'<p align="center">\n'+row.map(id=>embed(id,{1:100,2:49,4:23}[row.length])).join('\n')+'\n</p>').join('\n\n');
+save('README.md',md+'\n');
+console.log(Object.keys(cards).length*2+' SVGs created.'+(data?'':' No data: skipped stats until the first fetch.'));
