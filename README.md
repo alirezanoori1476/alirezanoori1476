@@ -7,16 +7,16 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" width="100%" alt="C#, .NET, ASP.NET Core, EF Core, REST APIs, OAuth, Hangfire, xUnit, Akka.NET, Kafka, RabbitMQ, SQL Server, MongoDB, Elasticsearch, Prometheus, Grafana, Docker, Kubernetes, AWS Lambda, Amazon S3, Azure DevOps, CI/CD, TDD, Gherkin"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" width="100%" alt="Distributed backend: C#, .NET, ASP.NET Core, Akka.NET, Kafka, RabbitMQ. Data &amp; APIs: SQL Server, MongoDB, EF Core, REST APIs, OAuth, Hangfire. Cloud &amp; delivery: Docker, Kubernetes, Azure DevOps, CI/CD, AWS Lambda, Amazon S3. Monitoring &amp; testing: Prometheus, Grafana, Elasticsearch, xUnit, TDD, Gherkin"></picture>
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Contributions by weekday: Mon 62, Tue 91, Wed 68, Thu 142, Fri 98, Sat 60, Sun 69. 181 active days / 7 public repos / 1 star"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="C# 57%, SCSS 35%, HTML 6%, PowerShell 2%, Other &lt;1%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Contributions by weekday: Mon 62, Tue 91, Wed 69, Thu 142, Fri 98, Sat 60, Sun 69. 181 active days / 7 public repos / 1 star"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="C# is primary in 5 of 5 public code repositories. Repositories per language: C# 5, CSS 2, HTML 2, JavaScript 2, PowerShell 1, SCSS 1. Forks and profile excluded."></picture>
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg"><img src="profile/cards/activity-light.svg" width="100%" alt="590 contributions over the past year. Current streak 9 days. Longest streak 47 days, Sep 22 - Nov 7."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.svg"><img src="profile/cards/activity-light.svg" width="100%" alt="591 contributions over the past year. Current streak 9 days. Longest streak 47 days, Sep 22 - Nov 7."></picture>
 </p>
 
 <p align="center">
