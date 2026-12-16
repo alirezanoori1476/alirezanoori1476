@@ -262,7 +262,12 @@ ${body}
 }
 const embed=(id,w=100)=>{
  const {alt,link}=cards[id],prefix=dest+'/'+id;
- const pic=`<picture><source media="(prefers-color-scheme: dark)" srcset="${prefix}-dark.svg"><img src="${prefix}-light.svg" width="${w}%" alt="${escape(alt)}"></picture>`;
+ // Change the URL only when this specific image changes.
+ const asset=theme=>{
+   const file=prefix+'-'+theme+'.svg';
+   return file+'?v='+createHash('sha256').update(read(file)).digest('hex').slice(0,12);
+ };
+ const pic=`<picture><source media="(prefers-color-scheme: dark)" srcset="${asset('dark')}"><img src="${asset('light')}" width="${w}%" alt="${escape(alt)}"></picture>`;
  return link?`<a href="${escape(link)}">${pic}</a>`:pic;
 };
 const lines=[['header'],['about'],['stack'],...(data?[['stats','languages'],['activity']]:[]),['projects'],['project-0','project-1'],['project-2','project-3'],['link-0','link-1','link-2','link-3'],['footer']];
