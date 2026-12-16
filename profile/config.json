@@ -3,32 +3,88 @@
   "name": "Alireza Noori",
   "display": "ALIREZA",
   "branch": "Develop",
-  "role": "Full-stack developer",
-  "headline": ".NET + Next.js",
-  "location": "Alborz, Iran",
-  "tagline": "Think twice, code once.",
+  "role": "Senior Backend Engineer",
+  "headline": "C# + .NET",
+  "location": "Iran",
+  "tagline": "5+ years building backend systems",
   "about": [
-    ["HEAD", "I build .NET services and Next.js interfaces."],
-    ["2023", "Streamed market data with Akka.NET at Asa."],
-    ["2022", "Built hiring tools for recruiters at Jobvision."],
-    ["2020", "Worked on a cargo CRM with ASP.NET Core and Angular."]
+    ["2023-now", "ASA", "Cut market depth memory from ~1.5 GB to ~800 MB."],
+    ["2023-24", "Teverra", "Added HDF5-to-SEG-Y conversion to GeoDeck."],
+    ["2022-23", "JobVision", "Scaled résumé intake to 2,000-2,500 req/s."],
+    ["2021-22", "BRE", "Built a ticketing system for seven departments."]
   ],
   "stack": [
-    ["C#", "Csharp"], [".NET", "Dotnet"], ["SQL Server", "Database"], ["Redis", "Redis"],
-    ["MongoDB", "Mongodb"], ["Elastic", "Elasticsearch"], ["OpenID", "Openid"], ["Git", "Git"],
-    ["Next.js", "Nextdotjs"], ["TypeScript", "Typescript"], ["Angular", "Angular"], ["JavaScript", "Javascript"],
-    ["HTML", "Html5"], ["CSS", "Css3"], ["Sass", "Sass"], ["Bootstrap", "Bootstrap"]
+    ["C#", "Csharp"],
+    [".NET", "Dotnet"],
+    ["ASP.NET Core", "Web"],
+    ["EF Core", "Tables"],
+    ["REST APIs", "Api"],
+    ["OAuth", "Key"],
+    ["Hangfire", "Clock"],
+    ["xUnit", "Check"],
+    ["Akka.NET", "Actors"],
+    ["Kafka", "Apachekafka"],
+    ["RabbitMQ", "Rabbitmq"],
+    ["SQL Server", "Database"],
+    ["MongoDB", "Mongodb"],
+    ["Elasticsearch", "Elasticsearch"],
+    ["Prometheus", "Prometheus"],
+    ["Grafana", "Grafana"],
+    ["Docker", "Docker"],
+    ["Kubernetes", "Kubernetes"],
+    ["AWS Lambda", "Awslambda"],
+    ["Amazon S3", "Amazons3"],
+    ["Azure DevOps", "Devops"],
+    ["CI/CD", "Pipeline"],
+    ["TDD", "Loop"],
+    ["Gherkin", "List"]
   ],
   "projects": [
-    ["EventAggregator-Pattern-Sample", "Event Aggregator", "Publish events to subscribers without coupling the sender to a handler.", "C#", ["Events", "Design patterns"]],
-    ["VisitorSample", "File System Visitor", "Find the largest file in a directory tree with the Visitor pattern.", "C#", ["Visitor", "Composite"]],
-    ["OAuth-OpenIDConnectSample", "OAuth + OpenID Connect", "Follow a sign-in flow from a client app to an identity provider.", "C#", ["OAuth 2.0", "OIDC"]],
-    ["LeetCodeSolutions", "LeetCode Solutions", "Browse my C# solutions to algorithm problems in a .NET console app.", "C#", ["Algorithms", ".NET"]]
+    [
+      "EventAggregator-Pattern-Sample",
+      "Event Aggregator",
+      "Publish events to subscribers without coupling the sender to a handler.",
+      "C#",
+      [
+        "Events",
+        "Design patterns"
+      ]
+    ],
+    [
+      "VisitorSample",
+      "File System Visitor",
+      "Find the largest file in a directory tree with the Visitor pattern.",
+      "C#",
+      [
+        "Visitor",
+        "Composite"
+      ]
+    ],
+    [
+      "OAuth-OpenIDConnectSample",
+      "OAuth + OpenID Connect",
+      "Follow a sign-in flow from a client app to an identity provider.",
+      "C#",
+      [
+        "OAuth 2.0",
+        "OIDC"
+      ]
+    ],
+    [
+      "LeetCodeSolutions",
+      "LeetCode Solutions",
+      "Browse my C# solutions to algorithm problems in a .NET console app.",
+      "C#",
+      [
+        "Algorithms",
+        ".NET"
+      ]
+    ]
   ],
   "links": [
     ["LinkedIn", "Linkedin", "https://www.linkedin.com/in/alireza-noori-66284620a/"],
     ["GitHub", "Github", "https://github.com/alirezanoori1476"],
     ["Telegram", "Telegram", "https://telegram.me/avid_devs"],
-    ["Bio", "Book", "https://github.com/alirezanoori1476/Alireza-Noori"]
+    ["Experience", "Book", "https://github.com/alirezanoori1476/alirezanoori1476/blob/Develop/profile/experience.md"]
   ]
 }

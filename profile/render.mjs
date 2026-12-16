@@ -46,8 +46,8 @@ const css=`
  @keyframes line {0%,97%,100%{transform:scaleY(0)}10%,92%{transform:scaleY(1)}}
 }`;
 const themes={
- dark:['#140A0B','#382023','#FBF3EC','#C0A2A0','#FF6065',['#291416','#64151B','#AE2027','#E6343C','#FF676C'],'#201012'],
- light:['#FBF3EC','#EAD3CC','#1E0B0C','#795753','#B9111A',['#F1E2DD','#F7C6BF','#F08A80','#E1141A','#9A0B10'],'#FFF9F4']
+ dark:['#07162C','#213C60','#F2F7FF','#A7C2DF','#60C6FF',['#112945','#154579','#176BC8','#308FFF','#69D4FF'],'#0D223F'],
+ light:['#F2F7FF','#C7DBF4','#081D3C','#425F83','#095AC4',['#DEEAFA','#AACFFF','#64AAFD','#1473E0','#0C419B'],'#FCFDFF']
 };
 const narrow=(str,max)=>{
  const lines=[''];
@@ -59,15 +59,26 @@ const narrow=(str,max)=>{
 };
 const cards={};
 const fontCache=new Map();
-for(const [theme,[bg,border,fg,muted,red,scale,panel]] of Object.entries(themes)){
+for(const [theme,[bg,border,fg,muted,accent,scale,panel]] of Object.entries(themes)){
  const dark=theme==='dark';
  const text=(x,y,str,size=24,color=fg,anchor='start')=>`<text x="${n(x)}" y="${n(y)}" font-size="${size}" fill="${color}" text-anchor="${anchor}">${escape(str)}</text>`;
- const label=(title,x=38,y=56)=>box(x,y-20,20,20,red,4)+text(x+36,y,title,26);
- const path=(d,c=red,w=3)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+ const label=(title,x=38,y=56)=>box(x,y-20,20,20,accent,4)+text(x+36,y,title,26);
+ const path=(d,c=accent,w=3)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
  const arrow=(x,y)=>path(`M${x} ${y}l21 -21m-19 0h19v19`);
  const icon=(name,x,y,size,c=fg)=>{
-   const shape=icons['si'+name];
+   const shape=name==='Loop'?null:icons['si'+name];
    const custom={
+     Web:path('M2 5h20v15H2zM2 9h20M6 7h1m1 8 3-3m-3 3 3 3m5-3-3-3m3 3-3 3',c,1.6),
+     Tables:path('M2 3h15v11H2zM2 7h15M7 7v7M8 16v5h14V10h-3M13 16v5M9 17h13',c,1.6),
+     Api:path('M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',c,2),
+     Key:path('M14 14a6 6 0 1 1 2-2L7 21H3v-4h3v-3h3l2-2M16 7h.5',c,1.8),
+     Clock:path('M12 3a9 9 0 1 0 9 9A9 9 0 0 0 12 3M12 7v5l4 2',c,1.9),
+     Check:path('M19 11v9H3V4h11m-6 7 4 4L22 4',c,2),
+     Actors:path('M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4M5 16v-4h14v4',c,1.8),
+     Devops:path('M3 9l5-4v3l11-5 2 2v14l-6 2-6-4h8V8L7 11v6l-4-2z',c,1.7),
+     Pipeline:path('M2 3h6v6H2zM16 15h6v6h-6zM8 6h8q3 0 3 3v3m-3-3 3 3 3-3M16 18H8q-3 0-3-3v-3m-3 3 3-3 3 3',c,1.7),
+     Loop:path('M3 10a9 9 0 0 1 15-5l2 2V2m0 5h-5M21 14a9 9 0 0 1-15 5l-2-2v5m0-5h5m0-5 2 2 4-5',c,1.8),
+     List:path('M3 5l2 2 3-4m3 2h10M3 12l2 2 3-4m3 2h10M3 19l2 2 3-4m3 2h10',c,1.9),
      Csharp:path('M11 3L2 8v9l9 5 5-3 M12 8a5 5 0 1 0 0 8 M17 8l-1 8m5-8-1 8m-6-5h9m-9 3h9',c,1.7),
      Database:path('M3 6a9 4 0 1 0 18 0a9 4 0 1 0-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',c,1.8),
      Book:path('M5 19V5Q5 3 8 3H20V17H8a2 2 0 0 0 0 4H20M10 8h6m-6 4h4',c,1.8)
@@ -88,8 +99,8 @@ ${body}
    cards[id]={alt,link};
  }
  // The silhouette follows the crop of the public GitHub avatar.
- const tones=dark?['#681921','#86202A','#AD2631','#DA3F46','#FA716D','#FFB4A5','#FFE4CE']:
- ['#2C0C10','#5A0D12','#97131A','#C4222D','#E75555','#FA9586','#FFC5AF'];
+ const tones=dark?['#174379','#175CA8','#1178D4','#2F97EF','#5DB6FF','#9ADEFF','#DCF6FF']:
+ ['#061A39','#103775','#1155A8','#126DDB','#418EEA','#78BBFC','#B6DFFF'];
  let header=seq(40,y=>seq(40,x=>{
     const v=pixel[y*40+x], ink=y>=3 && Math.abs(x+.5-19.6)<widthAt(y+.5) && (y>7 || v<87);
     const idx=y>=34 && (x<13 || x>26) ? 0 : [37,66,100,142,171,199].filter(t=>v>=t).length;
@@ -106,29 +117,29 @@ ${body}
       const sq=c=>box(left,top,side,side,c,3);
       base+=sq(((x*97+y*71+x*y*3)%23<4)?scale[1]:scale[0]);
       if(x%6<5 && (char[y] & (16>>(x%6)))){
-        on+=group(sq(dark?'#FF525A':'#D71520'),x*.027+y*.018);
-        shine+=sq('#FFF4DF');
+        on+=group(sq(dark?'#46B9FF':'#0A5ED0'),x*.027+y*.018);
+        shine+=sq('#E9FBFF');
       }
     }
     return base+on+group(shine,x*.027,'glow');
  });
- header+=text(442,303,cfg.role,33)+text(1234,303,cfg.headline,29,red,'end')
+ header+=text(442,303,cfg.role,33)+text(1234,303,cfg.headline,29,accent,'end')
      +text(442,365,cfg.location,25,muted)+text(1234,365,cfg.tagline,25,muted,'end');
- await card('header',1280,420,cfg.name+' | '+cfg.role+' | '+cfg.headline+' | '+cfg.location,header);
- let about=label('git log --graph')+text(1236,57,'HEAD -> '+cfg.branch,23,red,'end')
+ await card('header',1280,420,cfg.name+' | '+cfg.role+' | '+cfg.headline+' | '+cfg.location+' | '+cfg.tagline,header);
+ let about=label('git log --graph')+text(1236,57,'HEAD -> '+cfg.branch,23,accent,'end')
    +group(path('M48 108V267',scale[2],5)+path('M48 108C48 135 81 130 81 161V214Q81 238 48 267',scale[3],4),0,'line');
- cfg.about.forEach(([date,msg],i)=>{
+ cfg.about.forEach(([date,company,msg],i)=>{
     const y=115+53*i,hash=createHash('sha1').update(msg).digest('hex').slice(0,7);
-    about+=group(box((i===1||i===2?81:48)-10,y-19,20,20,red,4)+text(117,y,hash,23,red)+text(248,y,msg,26)+text(1236,y,date,23,muted,'end'),i*.22,'drop');
+    about+=group(box((i===1||i===2?81:48)-10,y-19,20,20,accent,4)+text(110,y,hash,21,accent)+text(223,y,company,24)+text(380,y,msg,23)+text(1236,y,date,23,muted,'end'),i*.22,'drop');
  });
  await card('about',1280,312,cfg.about.map(a=>a.join(' ')).join(' / '),about);
- let stack=label('Tech stack')+text(1236,57,'backend / frontend',23,muted,'end');
+ let stack=label('Tech stack')+text(1236,57,'distributed systems / event-driven architecture',23,muted,'end');
  cfg.stack.forEach(([title,name],i)=>{
    const x=36+153*(i%8),y=85+151*Math.floor(i/8);
    stack+=group(box(x,y,137,137,panel,16,'stroke="'+border+'" stroke-width="2"')+
-     icon(name,x+41,y+21,55,i%3===0?red:fg)+text(x+68.5,y+113,title,title.length>8?19:22,fg,'middle'),i*.067,'flip');
+     icon(name,x+41,y+21,55,i%3===0?accent:fg)+text(x+68.5,y+113,title,Math.min(22,Math.floor(206/title.length)),fg,'middle'),i*.045,'flip');
  });
- await card('stack',1280,409,cfg.stack.map(a=>a[0]).join(', '),stack);
+ await card('stack',1280,107+151*Math.ceil(cfg.stack.length/8),cfg.stack.map(a=>a[0]).join(', '),stack);
  if(data){
    const {stats,days,lang,total}=data;
    const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -143,7 +154,7 @@ ${body}
        const row=seq(3,k=>box(x-26+k*18,290-j*18,15,15,j<count?scale[value===max?4:3]:scale[0],3));
        bars+=j<count?group(row,i*.1+j*.085,'drop'):row;
      }
-     bars+=group(box(x-35,265-count*18,70,38,bg,6)+text(x,294-count*18,value,26,value===max?red:fg,'middle'),.12+i*.1+count*.085,'drop')+
+     bars+=group(box(x-35,265-count*18,70,38,bg,6)+text(x,294-count*18,value,26,value===max?accent:fg,'middle'),.12+i*.1+count*.085,'drop')+
        text(x,344,names[i],22,fg,'middle');
    });
    const summary=activeDays+' active days / '+stats[4]+' public repos / '+stats[3]+(stats[3]===1?' star':' stars');
@@ -155,7 +166,7 @@ ${body}
    const exact=parts.map(p=>p[1]*100/sum),pct=exact.map(Math.floor);
    const order=exact.map((v,i)=>[i,v-pct[i]]).sort((a,b)=>b[1]-a[1]);
    while(pct.reduce((s,v)=>s+v,0)<100 && order.length)pct[order.shift()[0]]++;
-   const colors=dark?['#FC4B55','#FFAF98','#B58BFF','#67DCCA','#FFC446']:['#CB1522','#FA8479','#8356BA','#18837A','#BA7300'];
+   const colors=dark?['#3593FF','#77D7FF','#998DFF','#41DAC8','#D0E2FF']:['#1456BA','#48ADFA','#6554CB','#087D84','#455C82'];
    const fill=pct.flatMap((p,i)=>Array(p).fill(colors[i]));
    let languages=label('Languages')+text(592,56,'by bytes',20,muted,'end');
    languages+=seq(100,i=>group(box(38+(i%10)*25,99+Math.floor(i/10)*25,21,21,fill[i]||scale[0],4),i*.011));
@@ -184,13 +195,13 @@ ${body}
      }
      const rank=best.indexOf(i);
      graph+=group(box(x,y,step-3,step-3,scale[level],3),index*.0026);
-     if(rank>=0)graph+=group(box(x,y,step-3,step-3,dark?'#FFCE92':'#FFBD65',3,'stroke="'+red+'" stroke-width="2"'),1.25+rank*Math.min(.09,3/best.length));
+     if(rank>=0)graph+=group(box(x,y,step-3,step-3,dark?'#6AF4DC':'#43DBCC',3,'stroke="'+accent+'" stroke-width="2"'),1.25+rank*Math.min(.09,3/best.length));
    });
    for(const [i,d] of [[1,'M'],[3,'W'],[5,'F']])graph+=text(39,142+step*i,d,18,muted);
    const info=[[total,'contributions','Past year'],[active.length,'current streak',span(active)],[best.length,'longest streak',span(best)]];
    info.forEach(([num,title,range],i)=>{
      const x=42+i*412;
-     graph+=text(x,346,num,41,red)+text(x+String(num).length*25+17,343,title,24)+text(x,387,range,22,muted);
+     graph+=text(x,346,num,41,accent)+text(x+String(num).length*25+17,343,title,24)+text(x,387,range,22,muted);
    });
    await card('activity',1280,425,total+' contributions over the past year. Current streak '+active.length+' days. Longest streak '+best.length+' days, '+span(best)+'.',graph);
  }
@@ -204,14 +215,14 @@ ${body}
     let left=125;
     for(const tag of tags){
        const w=tag.length*12.6+29;
-       tile+=group(box(left,210,w,40,scale[0],10)+text(left+w/2,237,tag,20,red,'middle'),left/450);
+       tile+=group(box(left,210,w,40,scale[0],10)+text(left+w/2,237,tag,20,accent,'middle'),left/450);
        left+=w+12;
     }
     await card('project-'+i,630,278,slug+' - '+desc,tile,'https://github.com/'+cfg.username+'/'+slug);
  }
  for(const [i,[title,name,url]] of cfg.links.entries()){
     const x=(300-title.length*16.2-52)/2;
-    await card('link-'+i,300,94,title,group(icon(name,x,29,36,red)+text(x+52,57,title,27),i*.13,'flip'),url);
+    await card('link-'+i,300,94,title,group(icon(name,x,29,36,accent)+text(x+52,57,title,27),i*.13,'flip'),url);
  }
  let footer=text(39,62,'$ git push origin '+cfg.branch,24)+seq(21,i=>group(box(474+i*20,42,16,19,scale[i%3===0?3:4],3),.05*i))+
    group(text(1236,62,'Everything up-to-date',24,muted,'end'),1.16,'drop');
