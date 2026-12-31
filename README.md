@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.0e8fb9be076b.svg"><img src="profile/cards/activity-light.da3450d0df4c.svg" width="100%" alt="636 contributions over the past year. Current streak 22 days. Longest streak 47 days, Sep 22 - Nov 7."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.a826e6c5d980.svg"><img src="profile/cards/activity-light.de5640aecfd8.svg" width="100%" alt="636 contributions over the past year. Current streak 0 days. Longest streak 47 days, Sep 22 - Nov 7."></picture>
 </p>
 
 <p align="center">
