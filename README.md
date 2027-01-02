@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.0f52680f8230.svg"><img src="profile/cards/stats-light.885a0a15a1f6.svg" width="49%" alt="Contributions by weekday: Mon 64, Tue 94, Wed 81, Thu 150, Fri 109, Sat 69, Sun 71. 193 active days / 7 public repos / 1 star"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.64bd7675f625.svg"><img src="profile/cards/stats-light.6a5008a6f7b5.svg" width="49%" alt="Contributions by weekday: Mon 64, Tue 94, Wed 81, Thu 151, Fri 110, Sat 69, Sun 71. 194 active days / 7 public repos / 1 star"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.2f5c1b434680.svg"><img src="profile/cards/languages-light.7f86846d741d.svg" width="49%" alt="C# is primary in 5 of 5 public code repositories. Repositories per language: C# 5, CSS 2, HTML 2, JavaScript 2, PowerShell 1, SCSS 1. Forks and profile excluded."></picture>
 </p>
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.0c0ca42e5272.svg"><img src="profile/cards/activity-light.761307be473e.svg" width="100%" alt="638 contributions over the past year. Current streak 1 days. Longest streak 47 days, Sep 22 - Nov 7."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/activity-dark.e5fae70d7341.svg"><img src="profile/cards/activity-light.826067c6662c.svg" width="100%" alt="640 contributions over the past year. Current streak 2 days. Longest streak 47 days, Sep 22 - Nov 7."></picture>
 </p>
 
 <p align="center">
